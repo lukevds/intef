@@ -71,10 +71,6 @@ inner alists associate tags to values.")
         (intef-merge-sexp-dbs
          intef-db data)))
 
-(defun intef-dired-save-to-db (data)
-  (save-window-excursion
-    (intef intef-database-file)
-    (intef-save-to-db data)))
 
 
 (defun intef-save-buffer ()
@@ -326,10 +322,14 @@ inner alists associate tags to values.")
                (read-string "value: " nil nil "ε"))
        (list nil nil nil))))
   (if filenames
-      (intef-dired-save-to-db
-       (cl-loop
-        for filename in filenames collect
-        (cons filename (list (cons tag (list value))))))
+      (save-window-excursion
+        (intef intef-database-file)
+        (intef-save-to-db
+         (cl-loop
+          for filename in filenames collect
+          (cons filename (list (cons tag (list value))))))
+        (intef-save-buffer)
+        (revert-buffer))
     (message "Please mark some files before tagging them.")))
 
 
