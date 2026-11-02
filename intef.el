@@ -20,12 +20,15 @@ inner alists associate tags to values.")
   "Intef's marked rows.")
 
 (defun intef-read-sexp-db (filename)
-  (with-temp-buffer
-    (let ((point (point-marker)))
-      (insert-file-contents filename)
-      (condition-case nil
-          (read point)
-        (end-of-file nil)))))
+  (if (file-exists-p filename)
+      (with-temp-buffer
+        (let ((point (point-marker)))
+          (insert-file-contents filename)
+          (condition-case nil
+              (read point)
+            (end-of-file nil))))
+    (with-temp-file filename)
+    nil))
 
 (defun intef-write-sexp-db (db filename)
   (with-temp-file filename
