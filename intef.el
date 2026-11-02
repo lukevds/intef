@@ -165,6 +165,7 @@ inner alists associate tags to values.")
     (keymap-set map "t" #'intef-tag-rows)
     (keymap-set map "M-t" #'intef-tag-rows-same-tag)
     (keymap-set map "d" #'intef-remove-tag-value)
+    (keymap-set map "C-o" #'intef-display-file)
     map))
 
 (define-derived-mode intef-mode special-mode "Intef"
@@ -277,6 +278,12 @@ inner alists associate tags to values.")
        (setf (cdr tag-data) (delq-first value (cdr tag-data)))))
     (set-buffer-modified-p t)))
 
+(defun intef-display-file (filename)
+  (interactive
+   (list (caar (get-text-property (point) 'data))))
+  (when filename
+    (display-buffer (find-file-noselect filename)
+		    t)))
 
 
 (defvar intef-dired-mode-map
