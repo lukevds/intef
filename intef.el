@@ -165,6 +165,7 @@ inner alists associate tags to values.")
     (keymap-set map "t" #'intef-tag-rows)
     (keymap-set map "M-t" #'intef-tag-rows-same-tag)
     (keymap-set map "d" #'intef-remove-tag-value)
+    (keymap-set map "o" #'intef-find-file-other-window)
     (keymap-set map "C-o" #'intef-display-file)
     map))
 
@@ -284,6 +285,12 @@ inner alists associate tags to values.")
   (when filename
     (display-buffer (find-file-noselect filename)
 		    t)))
+
+(defun intef-find-file-other-window (filename)
+  (interactive
+   (list (caar (get-text-property (point) 'data))))
+  (when filename
+    (find-file-other-window filename)))
 
 
 (defvar intef-dired-mode-map
