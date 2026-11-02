@@ -276,7 +276,9 @@ inner alists associate tags to values.")
      for (data tag-data . value) in rows do
      (if (= (length (cdr tag-data)) 1)
          (setf (cdr data) (delq-first tag-data (cdr data)))
-       (setf (cdr tag-data) (delq-first value (cdr tag-data)))))
+       (setf (cdr tag-data) (delq-first value (cdr tag-data))))
+     (unless (cdr data)
+       (setq intef-db (delq-first data intef-db))))
     (set-buffer-modified-p t)))
 
 (defun intef-display-file (filename)
