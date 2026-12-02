@@ -236,6 +236,62 @@ inner alists associate tags to values.")
   (if (= beg end) (next-line) (deactivate-mark))
   (set-buffer-modified-p nil))
 
+;; use this with cl-subsetp
+(defun intef-regexp-data-match (data regexp)
+  (cl-destructuring-bind
+      ((filename . _) (tag . _) . value)
+      data
+    (let ((res))
+      (when (string-match-p regexp filename)
+        (setq res (cons 'filename res)))
+      (when (string-match-p regexp tag)
+        (setq res (cons 'tag res)))
+      (when (string-match-p regexp value)
+        (setq res (cons 'value res)))
+      res)))
+
+(cl-defun intef-mark-rows-by-regexp
+    (regexp &optional (select-by '(value tag filename)))
+  (save-excursion
+    (goto-char (point-min))
+    (setq buffer-read-only nil)
+    (let ((lines-left-to-move (forward-line 1)))
+      (while (zerop lines-left-to-move)
+        (let ((data (get-text-property (point) 'data)))
+          (unless (or (memq data intef-marked-rows) (null data))
+            (when (cl-subsetp select-by (intef-regexp-data-match data regexp))
+              (setq intef-marked-rows (cons data intef-marked-rows))
+              (forward-char 1)
+              (insert 42)
+              (delete-char 1))))
+        (setq lines-left-to-move
+              (forward-line 1))))
+    (setq buffer-read-only t))
+  (set-buffer-modified-p nil))
+
+(defun intef-mark-rows-by-any-regexp
+    (regexp)
+  (interactive
+   (list (read-regexp "regexp: ")))
+  (intef-mark-rows-by-regexp regexp))
+
+(defun intef-mark-rows-by-filename-regexp
+    (regexp)
+  (interactive
+   (list (read-regexp "filename regexp: ")))
+  (intef-mark-rows-by-regexp regexp '(filename)))
+
+(defun intef-mark-rows-by-tag-regexp
+    (regexp)
+  (interactive
+   (list (read-regexp "tag regexp: ")))
+  (intef-mark-rows-by-regexp regexp '(tag)))
+
+(defun intef-mark-rows-by-value-regexp
+    (regexp)
+  (interactive
+   (list (read-regexp "value regexp: ")))
+  (intef-mark-rows-by-regexp regexp '(value)))
 
 
 (defun intef-tag-rows (rows tag value)
